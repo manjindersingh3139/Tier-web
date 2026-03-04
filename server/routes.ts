@@ -61,7 +61,18 @@ export async function registerRoutes(
   app.get(api.players.list.path, async (req, res) => {
     const tier = req.query.tier as string | undefined;
     const gameMode = req.query.gameMode as string | undefined;
-    const players = await storage.getPlayers(tier, gameMode);
+    
+    let players = await storage.getPlayers(tier, gameMode === "Overall" ? undefined : gameMode);
+    
+    // If "Overall", we might want to aggregate or just show all, 
+    // but usually "Overall" in these sites means the main ranking across all modes or a specific combined score.
+    // For now, let's treat "Overall" as "all modes" if selected, but the storage already handles filtering.
+    // Let's refine the sorting for Overall.
+    if (gameMode === "Overall") {
+       // Sort by points descending across all modes
+       players.sort((a, b) => b.points - a.points);
+    }
+    
     res.json(players);
   });
 
