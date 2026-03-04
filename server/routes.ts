@@ -117,6 +117,12 @@ export async function registerRoutes(
     await storage.createPlayer({ name: "ALIENPRO", tier: "HT1", region: "EU", points: 3000, gameMode: "Mace PvP" });
     await storage.createPlayer({ name: "Balnoor97", tier: "HT2", region: "EU", points: 2800, gameMode: "Mace PvP" });
     await storage.createPlayer({ name: "ClownPierce", tier: "LT1", region: "NA", points: 1900, gameMode: "Mace PvP" });
+    
+    // Additional game modes
+    await storage.createPlayer({ name: "Minemanner", tier: "HT1", region: "EU", points: 3200, gameMode: "Nethpot" });
+    await storage.createPlayer({ name: "Wallibear", tier: "HT2", region: "NA", points: 2100, gameMode: "Axe" });
+    await storage.createPlayer({ name: "Dante", tier: "HT1", region: "EU", points: 2900, gameMode: "Crystal" });
+    await storage.createPlayer({ name: "Quackity", tier: "LT2", region: "NA", points: 1500, gameMode: "SMP" });
   }
 
   return httpServer;

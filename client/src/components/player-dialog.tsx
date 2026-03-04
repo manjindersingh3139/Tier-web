@@ -27,7 +27,14 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export const TIERS = ["HT1", "HT2", "HT3", "HT4", "HT5", "LT1", "LT2", "LT3", "LT4", "LT5"];
-export const GAME_MODES = ["Mace PvP", "Sword PvP", "UHC", "Diamond Pot"];
+export const GAME_MODES = [
+  "Mace PvP",
+  "Sword PvP",
+  "Nethpot",
+  "Axe",
+  "Crystal",
+  "SMP"
+];
 
 interface PlayerDialogProps {
   open: boolean;
