@@ -1,14 +1,54 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Layout } from "@/components/layout";
 import { useAuth } from "@/hooks/use-auth";
-import { usePlayers, useDeletePlayer } from "@/hooks/use-players";
+import { usePlayers, useDeletePlayer, usePlayerStats } from "@/hooks/use-players";
 import { TIERS, GAME_MODES, PlayerDialog } from "@/components/player-dialog";
 import { TierBadge } from "@/components/tier-badge";
 import { Player } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit2, Trash2, Trophy, Loader2, Globe, Search } from "lucide-react";
+import { Plus, Edit2, Trash2, Trophy, Loader2, Globe, Search, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+function PlayerProfileDialog({ name, open, onOpenChange }: { name: string | null, open: boolean, onOpenChange: (open: boolean) => void }) {
+  const { data: stats, isLoading } = usePlayerStats(name || "");
+  
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px] bg-card border-border/50">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3 text-2xl">
+            <User className="w-6 h-6 text-primary" />
+            {name}'s Stats
+          </DialogTitle>
+        </DialogHeader>
+        <div className="mt-4 space-y-4">
+          {isLoading ? (
+            <div className="py-12 text-center"><Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" /></div>
+          ) : (
+            <div className="grid gap-3">
+              {stats?.map(stat => (
+                <div key={stat.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border/50">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider">{stat.gameMode}</span>
+                    <span className="font-bold text-lg">{stat.points.toLocaleString()} pts</span>
+                  </div>
+                  <TierBadge tier={stat.tier} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function Home() {
   const { data: auth } = useAuth();
@@ -26,6 +66,7 @@ export default function Home() {
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+  const [profileName, setProfileName] = useState<string | null>(null);
 
   const openCreateDialog = () => {
     setEditingPlayer(null);
@@ -194,14 +235,26 @@ export default function Home() {
                             <td className="px-6 py-4 font-display font-bold text-muted-foreground">
                               #{index + 1}
                             </td>
-                            <td className="px-6 py-4 font-bold text-white text-base flex items-center gap-3">
-                              <img 
-                                src={`https://minotar.net/helm/${player.name}/32.png`} 
-                                alt={`${player.name} head`}
-                                className="w-8 h-8 rounded-md shadow-md border border-border"
-                                onError={(e) => { e.currentTarget.src = 'https://minotar.net/helm/Steve/32.png' }}
-                              />
-                              {player.name}
+                            <td className="px-6 py-4 font-bold text-white text-base">
+                              <button 
+                                onClick={() => setProfileName(player.name)}
+                                className="flex items-center gap-3 hover:text-primary transition-colors text-left"
+                              >
+                                <img 
+                                  src={`https://minotar.net/helm/${player.name}/32.png`} 
+                                  alt={`${player.name} head`}
+                                  className="w-8 h-8 rounded-md shadow-md border border-border"
+                                  onError={(e) => { e.currentTarget.src = 'https://minotar.net/helm/Steve/32.png' }}
+                                />
+                                <div className="flex flex-col">
+                                  <span>{player.name}</span>
+                                  {player.tag && (
+                                    <span className="text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 w-fit">
+                                      {player.tag}
+                                    </span>
+                                  )}
+                                </div>
+                              </button>
                             </td>
                             <td className="px-6 py-4">
                               <TierBadge tier={player.tier} />
@@ -253,6 +306,12 @@ export default function Home() {
         open={dialogOpen} 
         onOpenChange={setDialogOpen} 
         player={editingPlayer} 
+      />
+
+      <PlayerProfileDialog
+        name={profileName}
+        open={!!profileName}
+        onOpenChange={(open) => !open && setProfileName(null)}
       />
     </Layout>
   );

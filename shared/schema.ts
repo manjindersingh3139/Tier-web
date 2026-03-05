@@ -9,6 +9,7 @@ export const players = pgTable("players", {
   region: text("region").notNull().default("Global"),
   points: integer("points").notNull().default(0),
   gameMode: text("game_mode").notNull().default("Mace PvP"),
+  tag: text("tag"),
 });
 
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });

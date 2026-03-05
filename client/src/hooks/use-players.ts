@@ -18,16 +18,16 @@ export function usePlayers(tier?: string, gameMode?: string) {
   });
 }
 
-export function usePlayer(id: number) {
+export function usePlayerStats(name: string) {
   return useQuery({
-    queryKey: [api.players.get.path, id],
+    queryKey: [api.players.stats.path, name],
     queryFn: async () => {
-      const url = buildUrl(api.players.get.path, { id });
+      const url = buildUrl(api.players.stats.path, { name });
       const res = await fetch(url, { credentials: "include" });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error("Failed to fetch player");
-      return api.players.get.responses[200].parse(await res.json());
+      if (!res.ok) throw new Error("Failed to fetch player stats");
+      return api.players.stats.responses[200].parse(await res.json());
     },
+    enabled: !!name,
   });
 }
 

@@ -23,6 +23,10 @@ export class DatabaseStorage implements IStorage {
     return results;
   }
 
+  async getPlayerStats(name: string): Promise<Player[]> {
+    return await db.select().from(players).where(eq(players.name, name));
+  }
+
   async getPlayer(id: number): Promise<Player | undefined> {
     const [player] = await db.select().from(players).where(eq(players.id, id));
     return player;

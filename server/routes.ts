@@ -82,6 +82,11 @@ export async function registerRoutes(
     res.json(player);
   });
 
+  app.get(api.players.stats.path, async (req, res) => {
+    const stats = await (storage as any).getPlayerStats(req.params.name);
+    res.json(stats);
+  });
+
   app.post(api.players.create.path, requireAuth, async (req, res) => {
     try {
       const input = api.players.create.input.parse(req.body);

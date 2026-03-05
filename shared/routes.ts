@@ -63,6 +63,13 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    stats: {
+      method: 'GET' as const,
+      path: '/api/players/stats/:name' as const,
+      responses: {
+        200: z.array(z.custom<typeof players.$inferSelect>()),
+      },
+    },
     create: {
       method: 'POST' as const,
       path: '/api/players' as const,

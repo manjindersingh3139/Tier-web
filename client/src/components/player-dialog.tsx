@@ -22,6 +22,7 @@ const formSchema = z.object({
   region: z.string().min(1, "Region is required"),
   points: z.coerce.number().int().min(0, "Points must be positive"),
   gameMode: z.string().min(1, "Game Mode is required"),
+  tag: z.string().optional().nullable(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -57,7 +58,8 @@ export function PlayerDialog({ open, onOpenChange, player }: PlayerDialogProps) 
       tier: TIERS[0],
       region: "Global",
       points: 0,
-      gameMode: GAME_MODES[0]
+      gameMode: GAME_MODES[0],
+      tag: ""
     }
   });
 
@@ -73,6 +75,7 @@ export function PlayerDialog({ open, onOpenChange, player }: PlayerDialogProps) 
           region: player.region,
           points: player.points,
           gameMode: player.gameMode,
+          tag: player.tag || "",
         });
       } else {
         reset({
@@ -80,7 +83,8 @@ export function PlayerDialog({ open, onOpenChange, player }: PlayerDialogProps) 
           tier: TIERS[0],
           region: "Global",
           points: 0,
-          gameMode: GAME_MODES[0]
+          gameMode: GAME_MODES[0],
+          tag: ""
         });
       }
     }
@@ -177,6 +181,15 @@ export function PlayerDialog({ open, onOpenChange, player }: PlayerDialogProps) 
               />
               {errors.points && <p className="text-xs text-destructive">{errors.points.message}</p>}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-muted-foreground">Custom Tag</label>
+            <Input 
+              {...register("tag")} 
+              placeholder="e.g. Combat Grandmaster" 
+              className="bg-background border-border focus-visible:ring-primary"
+            />
           </div>
 
           <div className="pt-4 flex justify-end gap-3">
