@@ -45,10 +45,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-3">
             <a 
-              href="https://discord.com" 
+              href="https://discord.gg/F7wTHPvrB" 
               target="_blank" 
               rel="noreferrer"
-              className="hidden sm:flex px-4 py-2 items-center gap-2 rounded-md font-medium text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 transition-colors border border-indigo-500/20"
+              className="hidden sm:flex px-4 py-2 items-center gap-2 rounded-md font-medium text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 transition-colors border border-indigo-500/20 hover-elevate"
             >
               <MessageSquare className="w-4 h-4" />
               Discord
