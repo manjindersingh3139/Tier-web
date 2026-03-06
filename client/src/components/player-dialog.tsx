@@ -35,7 +35,8 @@ export const GAME_MODES = [
   "Nethpot",
   "Axe",
   "Crystal",
-  "SMP"
+  "SMP",
+  "Daipot"
 ];
 
 interface PlayerDialogProps {
