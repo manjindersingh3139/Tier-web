@@ -18,7 +18,11 @@ export async function registerRoutes(
     resave: false,
     saveUninitialized: false,
     store: new SessionStore({ checkPeriod: 86400000 }),
-    cookie: { secure: app.get("env") === "production" }
+    cookie: { 
+      secure: false, // Set to false to allow session cookies over HTTP (standard for many deployments unless behind full HTTPS)
+      sameSite: 'lax',
+      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    }
   }));
 
   // Auth routes
