@@ -7,41 +7,102 @@ import { TIERS, GAME_MODES, PlayerDialog } from "@/components/player-dialog";
 import { TierBadge } from "@/components/tier-badge";
 import { Player } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit2, Trash2, Trophy, Loader2, Globe, Search, User } from "lucide-react";
+import { Plus, Edit2, Trash2, Trophy, Loader2, Globe, Search, Sword, Flame, Wind, Sparkles, Swords, Server, Zap, Tag } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
-function PlayerProfileDialog({ name, open, onOpenChange }: { name: string | null, open: boolean, onOpenChange: (open: boolean) => void }) {
+const GAMEMODE_ICONS: Record<string, React.ReactNode> = {
+  "Mace PvP":  <Swords className="w-4 h-4" />,
+  "Sword PvP": <Sword className="w-4 h-4" />,
+  "Nethpot":   <Flame className="w-4 h-4" />,
+  "Axe":       <Wind className="w-4 h-4" />,
+  "Crystal":   <Sparkles className="w-4 h-4" />,
+  "SMP":       <Server className="w-4 h-4" />,
+  "Daipot":    <Zap className="w-4 h-4" />,
+  "Overall":   <Trophy className="w-4 h-4" />,
+};
+
+function PlayerProfileDialog({ name, rank, open, onOpenChange }: { name: string | null, rank: number, open: boolean, onOpenChange: (open: boolean) => void }) {
   const { data: stats, isLoading } = usePlayerStats(name || "");
-  
+
+  const totalPoints = stats?.reduce((sum, s) => sum + s.points, 0) ?? 0;
+  const firstStat = stats?.[0];
+  const region = firstStat?.region ?? "";
+  const tag = firstStat?.tag ?? null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] bg-card border-border/50">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-3 text-2xl">
-            <User className="w-6 h-6 text-primary" />
-            {name}'s Stats
-          </DialogTitle>
-        </DialogHeader>
-        <div className="mt-4 space-y-4">
+      <DialogContent className="sm:max-w-[360px] p-0 border-border/50 bg-card overflow-hidden rounded-2xl">
+        <VisuallyHidden><DialogTitle>{name} Profile</DialogTitle></VisuallyHidden>
+        <div className="flex flex-col items-center pt-10 pb-6 px-5">
+          {/* Avatar */}
+          <div className="w-20 h-20 rounded-full border-4 border-primary/60 shadow-[0_0_20px_rgba(20,184,118,0.3)] overflow-hidden mb-3 bg-muted">
+            {isLoading ? (
+              <div className="w-full h-full flex items-center justify-center">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              </div>
+            ) : (
+              <img
+                src={`https://minotar.net/helm/${name}/80.png`}
+                alt={name ?? "Player"}
+                className="w-full h-full object-cover"
+                onError={(e) => { e.currentTarget.src = 'https://minotar.net/helm/Steve/80.png'; }}
+              />
+            )}
+          </div>
+
+          {/* Name */}
+          <h2 className="text-2xl font-display font-black text-white tracking-tight mb-1">{name}</h2>
+
+          {/* Tag */}
+          {tag && (
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-semibold mb-1">
+              <Tag className="w-3 h-3" />
+              {tag}
+            </div>
+          )}
+
+          {/* Region */}
+          {region && (
+            <span className="text-muted-foreground text-sm font-bold uppercase tracking-widest mb-5">{region}</span>
+          )}
+
           {isLoading ? (
-            <div className="py-12 text-center"><Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" /></div>
+            <div className="py-6 text-center w-full">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
+            </div>
           ) : (
-            <div className="grid gap-3">
-              {stats?.map(stat => (
-                <div key={stat.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border/50">
-                  <div className="flex flex-col">
-                    <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider">{stat.gameMode}</span>
-                    <span className="font-bold text-lg">{stat.points.toLocaleString()} pts</span>
-                  </div>
-                  <TierBadge tier={stat.tier} />
+            <div className="w-full space-y-4">
+              {/* POSITION */}
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-2">Position</p>
+                <div className="flex items-center gap-3 bg-muted/30 border border-border/60 rounded-xl px-4 py-3">
+                  <span className="text-lg font-display font-black text-amber-400">#{rank}.</span>
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span className="font-bold text-white uppercase tracking-wide text-sm flex-1">Overall</span>
+                  <span className="text-xs text-muted-foreground font-semibold">({totalPoints.toLocaleString()} pts)</span>
                 </div>
-              ))}
+              </div>
+
+              {/* TIERS */}
+              {stats && stats.length > 0 && (
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold mb-2">Tiers</p>
+                  <div className="bg-muted/20 border border-border/40 rounded-xl p-3">
+                    <div className="flex flex-wrap gap-3 justify-start">
+                      {stats.map(stat => (
+                        <div key={stat.id} className="flex flex-col items-center gap-1">
+                          <div className="w-9 h-9 rounded-full bg-card border border-border/60 flex items-center justify-center text-muted-foreground shadow-sm">
+                            {GAMEMODE_ICONS[stat.gameMode] ?? <Trophy className="w-4 h-4" />}
+                          </div>
+                          <TierBadge tier={stat.tier} className="text-[9px] px-1.5 py-0 min-w-[32px]" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -67,6 +128,7 @@ export default function Home() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [profileName, setProfileName] = useState<string | null>(null);
+  const [profileRank, setProfileRank] = useState<number>(1);
 
   const openCreateDialog = () => {
     setEditingPlayer(null);
@@ -237,7 +299,7 @@ export default function Home() {
                             </td>
                             <td className="px-6 py-4 font-bold text-white text-base">
                               <button 
-                                onClick={() => setProfileName(player.name)}
+                                onClick={() => { setProfileName(player.name); setProfileRank(index + 1); }}
                                 className="flex items-center gap-3 hover:text-primary transition-colors text-left"
                               >
                                 <img 
@@ -310,6 +372,7 @@ export default function Home() {
 
       <PlayerProfileDialog
         name={profileName}
+        rank={profileRank}
         open={!!profileName}
         onOpenChange={(open) => !open && setProfileName(null)}
       />
